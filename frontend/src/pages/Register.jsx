@@ -1,0 +1,242 @@
+import { useState } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+
+function Register() {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [role, setRole] = useState('entrepreneur');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const { register } = useAuth();
+  const navigate = useNavigate();
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (password !== confirmPassword) {
+      setError('Passwords do not match!');
+      return;
+    }
+    setLoading(true);
+    setError('');
+    try {
+      await register(name, email, password, role);
+      navigate('/dashboard');
+    } catch (err) {
+      setError(err.response?.data?.message || 'Registration failed');
+      setLoading(false);
+    }
+  };
+
+  const inputStyle = {
+    width: '100%', padding: '12px 12px 12px 44px',
+    border: '2px solid #e5e7eb', borderRadius: '10px',
+    fontSize: '14px', outline: 'none', boxSizing: 'border-box',
+    background: '#f9fafb', color: '#111827'
+  };
+
+  return (
+    <div style={{
+      minHeight: '100vh',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      fontFamily: "'Segoe UI', sans-serif",
+      position: 'relative',
+      overflow: 'hidden',
+      padding: '20px'
+    }}>
+      {/* Background Image */}
+      <div style={{
+        position: 'absolute',
+        inset: 0,
+        backgroundImage: 'url(https://images.unsplash.com/photo-1560179707-f14e90ef3623?w=1920&q=80)',
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+        filter: 'brightness(0.4)',
+        zIndex: 0
+      }} />
+
+      {/* Overlay */}
+      <div style={{
+        position: 'absolute',
+        inset: 0,
+        background: 'linear-gradient(135deg, rgba(10,15,30,0.8), rgba(20,30,60,0.7))',
+        zIndex: 1
+      }} />
+
+      {/* Logo Top */}
+      <div style={{
+        position: 'absolute',
+        top: '30px',
+        left: '50%',
+        transform: 'translateX(-50%)',
+        zIndex: 10,
+        textAlign: 'center'
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', justifyContent: 'center' }}>
+          <div style={{ width: '40px', height: '40px', background: 'linear-gradient(135deg, #c9a84c, #f0d080)', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>🚀</div>
+          <span style={{ fontSize: '24px', fontWeight: '800', background: 'linear-gradient(135deg, #c9a84c, #f0d080)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>NEXUS</span>
+        </div>
+      </div>
+
+      {/* Register Card */}
+      <div style={{
+        position: 'relative',
+        zIndex: 10,
+        background: 'rgba(255,255,255,0.97)',
+        borderRadius: '20px',
+        width: '100%',
+        maxWidth: '460px',
+        padding: '40px',
+        boxShadow: '0 30px 80px rgba(0,0,0,0.5)',
+        marginTop: '60px'
+      }}>
+        <h1 style={{ fontSize: '24px', fontWeight: '800', color: '#0f172a', margin: '0 0 6px', textAlign: 'center' }}>
+          Create your account
+        </h1>
+        <p style={{ color: '#64748b', fontSize: '14px', textAlign: 'center', margin: '0 0 24px' }}>
+          Join Nexus — Connect with investors and entrepreneurs
+        </p>
+
+        {error && (
+          <div style={{ background: '#fff0f0', border: '1px solid #fecaca', color: '#dc2626', padding: '10px 14px', borderRadius: '8px', marginBottom: '16px', fontSize: '13px' }}>
+            {error}
+          </div>
+        )}
+
+        {/* Role Toggle */}
+        <div style={{ marginBottom: '20px' }}>
+          <p style={{ fontSize: '13px', fontWeight: '600', color: '#374151', marginBottom: '10px' }}>I am a</p>
+          <div style={{ display: 'flex', gap: '10px' }}>
+            <button type="button" onClick={() => setRole('entrepreneur')} style={{
+              flex: 1, padding: '12px', borderRadius: '10px', cursor: 'pointer',
+              border: `2px solid ${role === 'entrepreneur' ? '#6366f1' : '#e5e7eb'}`,
+              background: role === 'entrepreneur' ? '#eef2ff' : 'white',
+              color: role === 'entrepreneur' ? '#4f46e5' : '#6b7280',
+              fontWeight: '600', fontSize: '14px',
+              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
+              transition: 'all 0.2s'
+            }}>
+              🏢 Entrepreneur
+            </button>
+            <button type="button" onClick={() => setRole('investor')} style={{
+              flex: 1, padding: '12px', borderRadius: '10px', cursor: 'pointer',
+              border: `2px solid ${role === 'investor' ? '#6366f1' : '#e5e7eb'}`,
+              background: role === 'investor' ? '#eef2ff' : 'white',
+              color: role === 'investor' ? '#4f46e5' : '#6b7280',
+              fontWeight: '600', fontSize: '14px',
+              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
+              transition: 'all 0.2s'
+            }}>
+              💰 Investor
+            </button>
+          </div>
+        </div>
+
+        <form onSubmit={handleSubmit}>
+
+          {/* Name */}
+          <div style={{ marginBottom: '14px' }}>
+            <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#374151', marginBottom: '6px' }}>Full Name</label>
+            <div style={{ position: 'relative' }}>
+              <span style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', fontSize: '16px', color: '#9ca3af' }}>👤</span>
+              <input type="text" value={name} onChange={e => setName(e.target.value)} placeholder="John Doe" required style={inputStyle}
+                onFocus={e => { e.target.style.border = '2px solid #6366f1'; e.target.style.background = '#fff'; }}
+                onBlur={e => { e.target.style.border = '2px solid #e5e7eb'; e.target.style.background = '#f9fafb'; }}
+              />
+            </div>
+          </div>
+
+          {/* Email */}
+          <div style={{ marginBottom: '14px' }}>
+            <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#374151', marginBottom: '6px' }}>Email address</label>
+            <div style={{ position: 'relative' }}>
+              <span style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', fontSize: '16px', color: '#9ca3af' }}>✉️</span>
+              <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" required style={inputStyle}
+                onFocus={e => { e.target.style.border = '2px solid #6366f1'; e.target.style.background = '#fff'; }}
+                onBlur={e => { e.target.style.border = '2px solid #e5e7eb'; e.target.style.background = '#f9fafb'; }}
+              />
+            </div>
+          </div>
+
+          {/* Password */}
+          <div style={{ marginBottom: '14px' }}>
+            <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#374151', marginBottom: '6px' }}>Password</label>
+            <div style={{ position: 'relative' }}>
+              <span style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', fontSize: '16px', color: '#9ca3af' }}>🔒</span>
+              <input type={showPassword ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)} placeholder="••••••••" required style={{ ...inputStyle, paddingRight: '44px' }}
+                onFocus={e => { e.target.style.border = '2px solid #6366f1'; e.target.style.background = '#fff'; }}
+                onBlur={e => { e.target.style.border = '2px solid #e5e7eb'; e.target.style.background = '#f9fafb'; }}
+              />
+              <button type="button" onClick={() => setShowPassword(!showPassword)} style={{ position: 'absolute', right: '14px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', fontSize: '16px', color: '#9ca3af' }}>
+                {showPassword ? '🙈' : '👁️'}
+              </button>
+            </div>
+          </div>
+
+          {/* Confirm Password */}
+          <div style={{ marginBottom: '20px' }}>
+            <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#374151', marginBottom: '6px' }}>Confirm Password</label>
+            <div style={{ position: 'relative' }}>
+              <span style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', fontSize: '16px', color: '#9ca3af' }}>🔒</span>
+              <input type={showConfirm ? 'text' : 'password'} value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} placeholder="••••••••" required style={{ ...inputStyle, paddingRight: '44px' }}
+                onFocus={e => { e.target.style.border = '2px solid #6366f1'; e.target.style.background = '#fff'; }}
+                onBlur={e => { e.target.style.border = '2px solid #e5e7eb'; e.target.style.background = '#f9fafb'; }}
+              />
+              <button type="button" onClick={() => setShowConfirm(!showConfirm)} style={{ position: 'absolute', right: '14px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', fontSize: '16px', color: '#9ca3af' }}>
+                {showConfirm ? '🙈' : '👁️'}
+              </button>
+            </div>
+          </div>
+
+          {/* Sign Up Button */}
+          <button type="submit" disabled={loading} style={{
+            width: '100%', padding: '13px',
+            background: loading ? '#a5b4fc' : 'linear-gradient(135deg, #4f46e5, #6366f1)',
+            color: 'white', border: 'none', borderRadius: '10px',
+            fontSize: '15px', fontWeight: '700', cursor: loading ? 'not-allowed' : 'pointer',
+            marginBottom: '16px',
+            boxShadow: '0 4px 15px rgba(99,102,241,0.4)'
+          }}>
+            {loading ? 'Creating account...' : '✅ Create Account'}
+          </button>
+
+        </form>
+
+        {/* Divider */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
+          <div style={{ flex: 1, height: '1px', background: '#e5e7eb' }} />
+          <span style={{ fontSize: '13px', color: '#9ca3af' }}>Or</span>
+          <div style={{ flex: 1, height: '1px', background: '#e5e7eb' }} />
+        </div>
+
+        {/* Google Button */}
+        <button onClick={() => alert('Google Sign Up — coming soon!')} style={{
+          width: '100%', padding: '12px',
+          background: '#1f2937', color: 'white',
+          border: 'none', borderRadius: '10px',
+          fontSize: '14px', fontWeight: '600', cursor: 'pointer',
+          display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px',
+          marginBottom: '20px'
+        }}>
+          <img src="https://www.google.com/favicon.ico" width="18" height="18" alt="Google" />
+          Sign up with Google
+        </button>
+
+        <p style={{ textAlign: 'center', fontSize: '13px', color: '#6b7280', margin: 0 }}>
+          Already have an account?{' '}
+          <Link to="/login" style={{ color: '#6366f1', fontWeight: '700', textDecoration: 'none' }}>
+            Sign in
+          </Link>
+        </p>
+      </div>
+    </div>
+  );
+}
+
+export default Register;
